@@ -1,6 +1,6 @@
+import type { State } from '#lib/types.js';
+import { fromBase64, fromUint8Array, toBase64, toUint8Array } from 'js-base64';
 import { deflate, inflate } from 'pako';
-import { toUint8Array, fromUint8Array, toBase64, fromBase64 } from 'js-base64';
-import type { State } from '$lib/types';
 
 interface Serde {
   serialize: (state: string) => string;
@@ -24,16 +24,18 @@ export const pakoSerde: Serde = {
   },
   deserialize: (state: string): string => {
     const data = toUint8Array(state);
-    return inflate(data, { to: 'string' });
+    return inflate(data, { toText: true });
   }
 };
 
 export type SerdeType = 'base64' | 'pako';
 
-const serdes: { [key in SerdeType]: Serde } = {
+const serdes: Record<SerdeType, Serde> = {
   base64: base64Serde,
   pako: pakoSerde
 };
+
+export const formatJSON = (data: unknown): string => JSON.stringify(data, undefined, 2);
 
 export const serializeState = (state: State, serde: SerdeType = 'pako'): string => {
   if (!(serde in serdes)) {

@@ -1,3 +1,7 @@
+import type { Component } from 'svelte';
+import type { HTMLInputTypeAttribute } from 'svelte/elements';
+import 'unplugin-icons/types/svelte';
+
 export interface MarkerData {
   severity: number;
   message: string;
@@ -8,23 +12,20 @@ export interface MarkerData {
   endColumn: number;
 }
 
-export interface TabEvents {
-  select: Tab;
-}
-
 export interface Tab {
   id: string;
   title: string;
-  icon: string;
+  icon: Component;
 }
 
 export interface State {
   code: string;
   mermaid: string;
-  updateDiagram: boolean;
-  autoSync: boolean;
-  editorMode?: EditorMode;
+  rough: boolean;
+  // All new options must be optional, as users would have old states saved
   panZoom?: boolean;
+  grid?: boolean;
+  editorMode?: EditorMode;
   pan?: { x: number; y: number };
   zoom?: number;
   loader?: LoaderConfig;
@@ -32,6 +33,7 @@ export interface State {
 
 export interface ValidatedState extends State {
   editorMode: EditorMode;
+  diagramType?: string;
   error?: Error;
   errorMarkers: MarkerData[];
   serialized: string;
@@ -49,10 +51,15 @@ export interface FileLoaderConfig {
   codeURL: string;
   configURL?: string;
 }
-export interface LoaderConfig {
-  type: 'gist' | 'files';
-  config: GistLoaderConfig | FileLoaderConfig;
-}
+export type LoaderConfig =
+  | {
+      type: 'gist';
+      config: GistLoaderConfig;
+    }
+  | {
+      type: 'files';
+      config: FileLoaderConfig;
+    };
 export type HistoryType = 'auto' | 'manual' | 'loader';
 export type HistoryEntry = { id: string; state: State; time: number; url?: string } & (
   | {
@@ -65,17 +72,8 @@ export type HistoryEntry = { id: string; state: State; time: number; url?: strin
     }
 );
 
-export type DocumentationConfig = Record<
-  string,
-  {
-    code: string;
-    config?: string;
-  }
->;
-
 export type EditorMode = 'code' | 'config';
 
-export type Loader = (url: string) => Promise<State>;
 export type Optional<T, K extends keyof T> = Pick<Partial<T>, K> & Omit<T, K>;
 
 export interface ErrorHash {
@@ -85,4 +83,10 @@ export interface ErrorHash {
     first_column: number;
     last_column: number;
   };
+}
+
+export type InputType = Exclude<HTMLInputTypeAttribute, 'file'>;
+
+export interface EditorProps {
+  onUpdate: (text: string) => void;
 }
